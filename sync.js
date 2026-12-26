@@ -1,5 +1,5 @@
 // 端末間の同期。項目ごとに更新時刻を持ち、新しいほうを残す。
-// 項目: w:語 = 記録と筆跡、d:日付 = 練習した日、start = 開始級、entry = 入社日、wipe = 全消去した時刻
+// 項目: w:語 = 記録、d:日付 = 練習した日、start = 開始級、entry = 入社日、wipe = 全消去した時刻
 const Sync = ({ db, save, known, onchange, onstatus }) => {
   const ABC = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ", DATE = /^\d{4}-\d\d-\d\d$/, DAY = 864e5, STEP = [1, 2, 5, 12, 30, 60];
   const num = v => Math.max(0, Math.floor(+v) || 0);
@@ -12,7 +12,7 @@ const Sync = ({ db, save, known, onchange, onstatus }) => {
 
   function get(id) {
     const b = d(), k = id.slice(2);
-    if (id[0] === "w" && id[1] === ":") { const r = b.rec[k]; return r && { s: r.s, d: r.d, n: r.n, k: r.k, t: stamp(r), ...(b.ink[k] ? { i: b.ink[k] } : {}) }; }
+    if (id[0] === "w" && id[1] === ":") { const r = b.rec[k]; return r && { s: r.s, d: r.d, n: r.n, k: r.k, t: stamp(r) }; }
     if (id[0] === "d") return b.days[k] && { n: b.days[k], t: num(b.dt[k]) || Math.max(1, Date.parse(k)) };
     if (id === "start") return b.start != null && { v: b.start, t: num(b.st) || 1 };
     if (id === "entry") return b.et && { v: b.set.entry, t: b.et };
@@ -23,7 +23,6 @@ const Sync = ({ db, save, known, onchange, onstatus }) => {
     const b = d(), k = id.slice(2), t = num(v && v.t), cur = get(id); if (!t || (cur && cur.t >= t)) return false;
     if (id.startsWith("w:")) {
       if (!known(k)) return false; b.rec[k] = { s: Math.min(5, num(v.s)), d: num(v.d), n: num(v.n), k: num(v.k), t };
-      if (typeof v.i === "string" && /^[0-9a-z,|]*$/.test(v.i)) b.ink[k] = v.i;
     } else if (id.startsWith("d:") && DATE.test(k)) { b.days[k] = Math.max(1, num(v.n)); b.dt[k] = t; }
     else if (id === "start") { b.start = Math.min(5, num(v.v)); b.st = t; }
     else if (id === "entry" && DATE.test(v.v)) { b.set.entry = v.v; b.et = t; }

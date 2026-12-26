@@ -19,7 +19,7 @@ Safari の共有ボタンから「ホーム画面に追加」すると、アプ�
 | `server/Code.gs` | 記録の保管庫（Google Apps Script） |
 | `tools/` | 出題データの元と、確認用スクリプト |
 
-同期を使うには、`server/Code.gs` をスプレッドシートの Apps Script にデプロイし、`…/exec` の URL を `config.js` の `SYNC_URL` に書きます。空のあいだは同期の画面が出ません。
+同期を使うには、`server/` の内容で Google Apps Script を作り、ウェブアプリとしてデプロイし、`…/exec` の URL を `config.js` の `SYNC_URL` に書きます。空のあいだは同期の画面が出ません。
 
 ## ライセンス
 

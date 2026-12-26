@@ -275,7 +275,7 @@ function next() {
   clearTimeout(autoT); const r = S.res[S.i], w = wordNow(); if (!r) return;
   // やり直し分は、同じ日の再挑戦なので習得段階は動かさない
   if (!S.q[S.i].re) { record(w, r.ok, r.hint > 0); if (!r.ok && retry()) S.q.push({ a: w.a, re: 1 }); }
-  if (r.ink) { db.ink[w.a] = r.ink; if (db.rec[w.a]) db.rec[w.a].t = Date.now(); sync.touch("w:" + w.a); }
+  if (r.ink) db.ink[w.a] = r.ink;
   S.hint = 0; S.i++; if (S.i < S.q.length) ask(); else finish();
 }
 $("quit").onclick = () => { clearTimeout(autoT); if (phase !== "write" && S.res[S.i]) { next(); if (cur === "result") return; } S = null; go("home"); };
@@ -392,7 +392,7 @@ $("restore").onclick = () => {
     const c = JSON.parse($("code").value), date = /^\d{4}-\d\d-\d\d$/; if (c.kakeru !== 1) throw 0; let n = 0; const ids = [];
     // 今ある記録は消さず、語ごとに新しいほうを残す
     const live = t => db.wipe && t <= db.wipe ? Date.now() : t;
-    for (const a in c.rec) if (byA.has(a)) { n++; if (sync.put("w:" + a, { ...c.rec[a], i: undefined, t: live(sync.stamp(c.rec[a])) })) ids.push("w:" + a); }
+    for (const a in c.rec) if (byA.has(a)) { n++; if (sync.put("w:" + a, { ...c.rec[a], t: live(sync.stamp(c.rec[a])) })) ids.push("w:" + a); }
     for (const d in c.days) if (date.test(d) && !db.days[d]) { sync.put("d:" + d, { n: c.days[d], t: live(Date.parse(d)) }); ids.push("d:" + d); }
     if (db.start == null && c.start != null && sync.put("start", { v: c.start, t: Date.now() })) ids.push("start");
     if (!db.et && date.test(c.entry) && c.entry !== db.set.entry && sync.put("entry", { v: c.entry, t: Date.now() })) ids.push("entry");
@@ -408,7 +408,7 @@ $("wipe").onclick = () => {
 
 /* ---------- 端末間の同期 ---------- */
 const refresh = () => { if (cur === "home") home(); if (cur === "words") list(); if (cur === "setup") setup(); };
-const WHY = { offline: "通信できませんでした。記録はこの端末に残っています。次につながったときに同期します。", bad_key: "コードは英数字16文字です。もう一度確かめてください。", not_found: "このコードの記録が見つかりません。打ち間違いがないか確かめてください。", busy: "混み合っています。少し待ってからもう一度お試しください。" };
+const WHY = { offline: "通信できませんでした。記録はこの端末に残っています。次につながったときに同期します。", bad_key: "コードは英数字16文字です。もう一度確かめてください。", not_found: "このコードの記録が見つかりません。打ち間違いがないか確かめてください。", full: "保管庫がいっぱいです。記録はこの端末に残っています。", busy: "混み合っています。少し待ってからもう一度お試しください。" };
 const standalone = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
 const ios = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let syncS = "";
