@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>書ける四月</title>
+<meta name="claude:search" content="社会人になる前の大学生のための漢字書き取りクイズ。例文のカタカナ部分を熟語ごと手書きし、その場で自動採点と赤ペンの添削を受ける。漢検5級から準1級相当までの級別、書類や会議や冠婚葬祭などの場面別に出題する。水色のマス目と朱色の丸つけの画面。漢字ドリル、書き取りアプリ、kanji handwriting practice quiz for iPad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a3d8e0" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f3a46" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="書ける四月">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home">書ける四月</a>
+  <nav aria-label="メイン">
+    <a href="#home">練習</a><a href="#words">単語帳</a><a href="#setup">設定</a>
+  </nav>
+  <claude-share></claude-share>
+</header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="lead">
+      <h1 id="count"></h1>
+      <p id="pace"></p>
+      <div class="acts"><button class="go" id="today">今日の10問をはじめる</button><button class="line" id="resume" hidden>途中の練習に戻る</button></div>
+      <div class="days" id="days" role="img"></div>
+      <p class="fine" id="daysnote"></p>
+      <a class="fine" id="syncnote" href="#setup" hidden></a>
+    </div>
+    <div class="try">
+      <p class="q" id="tryq"></p>
+      <div class="board" id="tryboard"></div>
+      <div class="tools"><span id="trymsg" role="status"></span><button class="line" id="tryclear">消す</button><button class="go" id="trycheck">答え合わせ</button></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="head"><h2>級から選ぶ</h2><p>マス一つが一語。書けるようになった語から埋まります。</p></div>
+    <div class="levels" id="levels"></div>
+    <div class="gauge"><div><h3>どの級から始めるか迷ったら</h3><p>各級2語、計12語を書くと、ちょうどよい開始級がわかります。</p></div><button class="line" id="diag">実力を測る</button></div>
+  </section>
+
+  <section class="band wash">
+    <div class="head"><h2>場面から選ぶ</h2><p>仕事と暮らしで、実際に書くことになる場面ごとに。</p></div>
+    <div class="scenes" id="scenes"></div>
+  </section>
+</main>
+
+<main id="words" class="view" hidden>
+  <section class="band">
+    <div class="head"><h2>単語帳</h2><p>条件をしぼって、そのまま出題できます。</p></div>
+    <div class="filters">
+      <input type="search" id="find" placeholder="漢字、読み、意味でさがす" autocomplete="off" aria-label="単語をさがす">
+      <div class="chips" id="flv" role="group" aria-label="級"></div>
+      <div class="chips" id="fsc" role="group" aria-label="場面"></div>
+      <div class="chips" id="fst" role="group" aria-label="習得状況"></div>
+    </div>
+    <div class="pick"><b id="hits"></b><button class="go" id="pickgo"></button></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<main id="setup" class="view" hidden>
+  <section class="band narrow">
+    <div class="head"><h2>設定</h2></div>
+    <div id="sync" hidden>
+      <h3>iPhoneとiPadで記録を共有する</h3>
+      <p id="addhome">先に、Safariの共有ボタンから「ホーム画面に追加」を選び、追加したアイコンから開いてください。Safariとホーム画面のアプリでは、記録が別々に保存されます。</p>
+      <div id="sync-off">
+        <p>1台目で同期コードを作り、2台目で入力すると、記録が一つにまとまります。ログインは要りません。</p>
+        <div class="move"><button class="go" id="sync-new">同期コードを作る</button>
+        <label for="joincode">ほかの端末で作ったコードがある場合</label>
+        <div class="acts"><input id="joincode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="line" id="sync-join">つなぐ</button></div><p id="joinmsg" role="status"></p></div>
+      </div>
+      <div id="sync-on" hidden>
+        <p>もう一方の端末で「つなぐ」にこのコードを入力してください。コードを知っている人は記録を見られるので、ほかの人には教えないでください。</p>
+        <p class="code" id="synccode"></p><p id="syncstate" role="status"></p>
+        <div class="acts"><button class="go" id="sync-copy">コードをコピー</button><button class="line" id="sync-now">今すぐ同期</button><button class="line" id="sync-leave">この端末の同期をやめる</button></div>
+      </div>
+    </div>
+    <div class="form" id="form">
+      <label><span>入社日<small>残り日数と1日の目安に使います</small></span><input type="date" id="s-entry"></label>
+      <label><span>1回の問題数</span><select id="s-size"><option value="5">5問</option><option value="10">10問</option><option value="20">20問</option><option value="30">30問</option></select></label>
+      <label><span>採点の厳しさ<small>「厳しめ」は画の位置のずれも細かく見ます</small></span><select id="s-strict"><option value="0">標準</option><option value="1">厳しめ</option></select></label>
+      <label><span>ペンの太さ</span><select id="s-pen"><option value="0.75">細い</option><option value="1">標準</option><option value="1.35">太い</option></select></label>
+      <label><span>正解したら自動で次へ進む<small>どんどん解きたいときに</small></span><input type="checkbox" id="s-auto"></label>
+      <label><span>間違えた語を最後にもう一度出す</span><input type="checkbox" id="s-again"></label>
+      <label><span>左利き用の配置<small>横向きのとき、書くマスを左側に置きます</small></span><input type="checkbox" id="s-left"></label>
+    </div>
+    <h3>記録の引き継ぎ</h3>
+    <p>以前のページから記録を移すときや、控えを取るときに使います。取り込んでも、今ある記録は消えません。</p>
+    <div class="move"><button class="line" id="copy">引き継ぎコードをコピー</button><textarea id="code" rows="3" placeholder="引き継ぎコードをここに貼り付け" aria-label="引き継ぎコード"></textarea><button class="line" id="restore">コードから取り込む</button><p id="movemsg" role="status"></p></div>
+    <h3>記録の消去</h3>
+    <div class="move"><button class="line" id="wipe">すべての記録を消す</button></div>
+    <h3>このアプリについて</h3>
+    <p>級の区分は、漢検の級別配当漢字をもとに、語の中で最も上の級の漢字に合わせた目安です。日本漢字能力検定協会とは関係ありません。</p>
+    <p>自動採点は画の位置と数を見る簡易なもので、とめ・はね・はらいは判定しません。判定が合わないときは、答え合わせの画面で直せます。</p>
+    <p>筆順データ: <a href="https://kanjivg.tagaini.net/">KanjiVG</a>（Ulrich Apel, CC BY-SA 3.0）を軽量化して使用。加工後のデータも同じライセンスです。</p>
+  </section>
+</main>
+
+<main id="drill" class="view" hidden>
+  <section class="ask">
+    <div class="bar"><button class="quit" id="quit" aria-label="練習を中断してホームへ">やめる</button><div class="ticks" id="ticks" role="img"></div></div>
+    <div class="body" id="askbody">
+      <p class="meta" id="meta"></p>
+      <p class="q" id="q"></p>
+      <div id="answer" hidden></div>
+    </div>
+  </section>
+  <section class="write">
+    <div class="board" id="board"></div>
+    <div class="tools" id="tools"></div>
+  </section>
+</main>
+
+<main id="result" class="view" hidden></main>
+
+<dialog id="card"></dialog>
+
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="recog.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
